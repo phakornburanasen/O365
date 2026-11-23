@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import './Login.css'
 
-export default function Login({ onSubmit }) {
+export default function Login({ onSubmit, externalError = '', externalLoading = false }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [remember, setRemember] = useState(true)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const busy = loading || externalLoading
+  const displayError = error || externalError
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -49,10 +51,14 @@ export default function Login({ onSubmit }) {
             </svg>
           </div>
           <h1>Microsoft 365 Licenses</h1>
-          <p className="subtitle">ยินดีต้อนรับ! กรุณาเข้าสู่ระบบเพื่อดำเนินการต่อ</p>
+          <p className="subtitle">
+            {externalLoading
+              ? 'กำลังตรวจสอบสิทธิ์การเข้าใช้งาน...'
+              : 'ยินดีต้อนรับ! กรุณาเข้าสู่ระบบเพื่อดำเนินการต่อ'}
+          </p>
         </div>
 
-        {error && <div className="alert">{error}</div>}
+        {displayError && <div className="alert">{displayError}</div>}
 
         <form onSubmit={handleSubmit} className="form">
           <div className="field">
@@ -71,6 +77,7 @@ export default function Login({ onSubmit }) {
                 value={username}
                 onChange={(e) => setUsername(e.target.value.toUpperCase())}
                 autoComplete="off"
+                disabled={busy}
                 required
               />
             </div>
@@ -92,6 +99,7 @@ export default function Login({ onSubmit }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="current-password"
+                disabled={busy}
                 required
               />
               <button
@@ -99,6 +107,7 @@ export default function Login({ onSubmit }) {
                 className="suffix-btn"
                 onClick={() => setShowPassword((s) => !s)}
                 aria-label={showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
+                disabled={busy}
               >
                 {showPassword ? (
                   // Eye closed icon
@@ -118,8 +127,8 @@ export default function Login({ onSubmit }) {
               </button>
             </div>
           </div>
-          <button className="submit" type="submit" disabled={loading} aria-busy={loading}>
-            {loading ? (
+          <button className="submit" type="submit" disabled={busy} aria-busy={busy}>
+            {busy ? (
               <>
                 <span className="btn-icon" aria-hidden>
                   <svg className="spinner" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -127,7 +136,7 @@ export default function Login({ onSubmit }) {
                     <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
                   </svg>
                 </span>
-                กำลังเข้าสู่ระบบ...
+                {externalLoading ? 'กำลังตรวจสอบสิทธิ์...' : 'กำลังเข้าสู่ระบบ...'}
               </>
             ) : (
               <>
