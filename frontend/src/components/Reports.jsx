@@ -4,6 +4,8 @@ import { API_BASE } from '../config.js'
 import { navigateByMenuKey } from './navigation.js'
 import './Homepage.css'
 
+const LICENSE_EXPORT_URL = 'http://10.0.32.71:8000/api/Reports/api/export/licenses'
+
 export default function Reports({ navigate, user, onLogout }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     if (typeof window === 'undefined') return false
@@ -172,6 +174,26 @@ export default function Reports({ navigate, user, onLogout }) {
   }
 
   const exportExcel = async () => {
+    // Request the file in the background so the Reports page stays open.
+    try {
+      const response = await fetch(LICENSE_EXPORT_URL)
+      if (!response.ok) throw new Error(`Export failed (HTTP ${response.status})`)
+
+      const blob = await response.blob()
+      const downloadUrl = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = downloadUrl
+      link.download = 'licenses_MS365.xlsx'
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(downloadUrl)
+      if (response.ok) return
+    } catch (e) {
+      setError(e.message || 'ไม่สามารถส่งออกไฟล์ Excel ได้')
+      return
+    }
+
     if (!rows.length) return
     await ensureXLSX()
     // Transform rows to worksheet data
